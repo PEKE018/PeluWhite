@@ -1,0 +1,19 @@
+# Dependencias
+node_modules/
+
+# Firebase local
+.firebase/
+firebase-debug.log*
+firebase-debug.*.log*
+
+# Configuración local con credenciales (nunca versionar)
+firebase-config.js
+firebase-config.local.js
+functions/.env
+functions/.env.*
+!functions/.env.example
+
+# Sistema
+.DS_Store
+Thumbs.db
+*.log

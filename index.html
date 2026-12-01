@@ -1,0 +1,589 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#10100F">
+    <meta name="description" content="Atelier Violeta — Reservá tu turno online. Demostración white label de un sistema de turnos para peluquerías y estudios de belleza.">
+    <title>Atelier Violeta — Turnos online</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500;9..40,600;9..40,700&family=Fraunces:opsz,wght@9..144,300;9..144,400;9..144,500;9..144,600;9..144,700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="styles.css">
+    <!-- Integración opcional de invitaciones por email (desactivada en la demo) -->
+    <script defer src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
+</head>
+<body>
+
+<!-- ===================== PANTALLA CLIENTE ===================== -->
+<div id="app-client">
+
+    <a class="skip-link" href="#reservar">Saltar al contenido</a>
+
+    <div class="demo-ribbon" data-demo-banner>
+        <span class="demo-dot" aria-hidden="true"></span>
+        <span data-demo-notice>Demostración white label · Datos ficticios</span>
+    </div>
+
+    <header class="site-header">
+        <a class="brand" href="#inicio" aria-label="Inicio">
+            <span class="brand-mark" data-brand-monogram>AV</span>
+            <span class="brand-text">
+                <strong data-brand-name>Atelier Violeta</strong>
+                <small data-brand-descriptor>Peluquería &amp; Estudio de belleza</small>
+            </span>
+        </a>
+        <nav class="site-nav" aria-label="Navegación principal">
+            <a href="#reservar">Reservar</a>
+            <a href="#contacto">Contacto</a>
+            <a class="nav-cta" href="#reservar">Reservar turno</a>
+        </nav>
+    </header>
+
+    <section class="hero" id="inicio">
+        <div class="hero-inner">
+            <p class="eyebrow" id="hero-eyebrow">Peluquería &amp; Estudio de belleza</p>
+            <h1 class="hero-title" id="shop-name-display">Atelier Violeta</h1>
+            <p class="hero-tagline" id="hero-tagline">Tu cabello, en su mejor versión.</p>
+            <p class="hero-description" id="hero-description">
+                Un atelier de peluquería y belleza donde el detalle, la calma y el oficio se encuentran.
+                Reservá tu turno en menos de un minuto.
+            </p>
+            <div class="hero-actions">
+                <a class="btn-primary btn-link" href="#reservar">Reservar turno</a>
+                <a class="btn-ghost" href="#contacto">Ver contacto</a>
+            </div>
+            <div class="hero-meta">
+                <div class="hero-stat">
+                    <span class="hero-stat-value" id="hero-stylist-count">3</span>
+                    <span class="hero-stat-label">profesionales</span>
+                </div>
+                <div class="hero-stat">
+                    <span class="hero-stat-value" id="hero-service-count">6</span>
+                    <span class="hero-stat-label">servicios</span>
+                </div>
+                <div class="hero-hours">
+                    <span class="hero-stat-label">Horarios de atención</span>
+                    <div class="hours-list" data-hours-list></div>
+                </div>
+            </div>
+        </div>
+        <div class="hero-mark" aria-hidden="true">
+            <span data-brand-monogram>AV</span>
+        </div>
+    </section>
+
+    <main class="booking-shell" id="reservar">
+        <div class="booking-intro">
+            <p class="section-eyebrow">Reserva online</p>
+            <h2 class="section-title">Elegí tu turno en cuatro pasos</h2>
+            <p class="section-copy">Seleccioná el servicio, la profesional y el horario que mejor te quede. La confirmación es inmediata.</p>
+        </div>
+
+        <ol class="booking-progress" id="booking-progress" aria-label="Progreso de la reserva">
+            <li data-step="step-service" class="is-active"><span class="progress-index">01</span><span class="progress-label">Servicio</span></li>
+            <li data-step="step-stylist"><span class="progress-index">02</span><span class="progress-label">Profesional</span></li>
+            <li data-step="step-datetime"><span class="progress-index">03</span><span class="progress-label">Fecha y hora</span></li>
+            <li data-step="step-client"><span class="progress-index">04</span><span class="progress-label">Tus datos</span></li>
+        </ol>
+
+        <div class="booking-card">
+
+            <!-- Paso 1: Servicio -->
+            <section class="step" id="step-service">
+                <div class="step-head">
+                    <span class="step-kicker">Paso 01</span>
+                    <h2 class="step-title">Elegí un servicio</h2>
+                    <p class="step-copy">Precios ilustrativos de la demostración. Podés modificarlos desde el panel administrativo.</p>
+                </div>
+                <div class="cards-grid" id="services-list"></div>
+            </section>
+
+            <!-- Paso 2: Profesional -->
+            <section class="step hidden" id="step-stylist">
+                <div class="step-head">
+                    <span class="step-kicker">Paso 02</span>
+                    <h2 class="step-title">Elegí una profesional</h2>
+                    <p class="step-copy">Cada profesional tiene su propia agenda y disponibilidad.</p>
+                </div>
+                <div class="cards-grid cards-grid-stylists" id="stylists-list"></div>
+                <button type="button" class="btn-back" onclick="goToStep('step-service')">
+                    <span aria-hidden="true">←</span> Volver a servicios
+                </button>
+            </section>
+
+            <!-- Paso 3: Fecha y hora -->
+            <section class="step hidden" id="step-datetime">
+                <div class="step-head">
+                    <span class="step-kicker">Paso 03</span>
+                    <h2 class="step-title" id="datetime-title">Elegí fecha y hora</h2>
+                    <p class="info-text" id="booking-notice">Las reservas deben realizarse con al menos 2 horas de anticipación.</p>
+                </div>
+
+                <div class="datetime-grid">
+                    <div class="custom-calendar">
+                        <div class="calendar-header">
+                            <button class="calendar-nav-btn" onclick="changeMonth(-1)" type="button" aria-label="Mes anterior">‹</button>
+                            <h3 class="calendar-month-year" id="calendar-month-year"></h3>
+                            <button class="calendar-nav-btn" onclick="changeMonth(1)" type="button" aria-label="Mes siguiente">›</button>
+                        </div>
+                        <div class="calendar-weekdays" aria-hidden="true">
+                            <div>Dom</div><div>Lun</div><div>Mar</div><div>Mié</div><div>Jue</div><div>Vie</div><div>Sáb</div>
+                        </div>
+                        <div class="calendar-days" id="calendar-days"></div>
+                        <input type="hidden" id="booking-date">
+                    </div>
+                    <div class="slots-panel">
+                        <h3 class="slots-title">Horarios disponibles</h3>
+                        <div id="time-slots-container" class="time-slots-grid"></div>
+                    </div>
+                </div>
+                <button type="button" class="btn-back" onclick="goBackFromDateTime()">
+                    <span aria-hidden="true">←</span> Volver
+                </button>
+            </section>
+
+            <!-- Paso 4: Datos del cliente -->
+            <section class="step hidden" id="step-client">
+                <div class="step-head">
+                    <span class="step-kicker">Paso 04</span>
+                    <h2 class="step-title">Tus datos</h2>
+                    <p class="step-copy">Usamos estos datos solo para gestionar tu turno. En la demo no se envía ningún email real.</p>
+                </div>
+                <div class="client-layout">
+                    <div class="client-form">
+                        <div class="form-group">
+                            <label for="client-name">Nombre completo</label>
+                            <input type="text" id="client-name" class="input-field" placeholder="Tu nombre" maxlength="100" autocomplete="name">
+                        </div>
+                        <div class="form-group">
+                            <label for="client-email">Email</label>
+                            <input type="email" id="client-email" class="input-field" placeholder="tu@email.com" maxlength="100" autocomplete="email">
+                        </div>
+                        <div class="form-group">
+                            <label for="client-phone">Teléfono / WhatsApp</label>
+                            <input type="tel" id="client-phone" class="input-field" placeholder="Ej: 11 5555 0142" maxlength="20" autocomplete="tel">
+                        </div>
+                    </div>
+                    <aside class="client-aside">
+                        <div class="booking-summary" id="booking-summary"></div>
+                        <button type="button" class="btn-primary" onclick="confirmBooking()">Confirmar turno</button>
+                        <button type="button" class="btn-back" onclick="goToStep('step-datetime')">
+                            <span aria-hidden="true">←</span> Volver a fecha y hora
+                        </button>
+                    </aside>
+                </div>
+            </section>
+
+            <!-- Confirmación -->
+            <section class="step hidden" id="step-confirmation">
+                <div class="confirmation-box">
+                    <div class="confirmation-icon">
+                        <svg viewBox="0 0 24 24" width="34" height="34" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                            <path d="M5 12.5 9.5 17 19 7.5"/>
+                        </svg>
+                    </div>
+                    <p class="step-kicker">Reserva confirmada</p>
+                    <h2>Te esperamos</h2>
+                    <div id="confirmation-details"></div>
+                    <button type="button" class="btn-primary" onclick="resetBooking()">Reservar otro turno</button>
+                </div>
+            </section>
+
+        </div>
+
+        <!-- Consulta de turno -->
+        <section class="check-booking-section">
+            <div>
+                <p class="section-eyebrow">Mi agenda</p>
+                <h3>¿Ya tenés un turno?</h3>
+                <p class="info-text">Ingresá el teléfono con el que reservaste para consultar o cancelar.</p>
+            </div>
+            <div class="check-form">
+                <input type="tel" id="check-phone" class="input-field" placeholder="Tu teléfono" maxlength="20" autocomplete="tel">
+                <button type="button" class="btn-secondary" onclick="checkMyBookings()">Consultar mis turnos</button>
+            </div>
+            <div id="my-bookings-result"></div>
+        </section>
+
+        <!-- Contacto y ubicación -->
+        <section class="contact-section" id="contacto">
+            <div class="contact-head">
+                <p class="section-eyebrow">Contacto</p>
+                <h2 class="section-title">Visitanos o escribinos</h2>
+                <p class="section-copy">La dirección y los canales son ficticios, pensados para mostrar cómo se adapta la demo a un negocio real.</p>
+            </div>
+            <div class="contact-grid" data-contact-cards></div>
+            <div class="contact-bottom">
+                <div class="map-container">
+                    <div class="map-head">
+                        <h3>Nuestro estudio</h3>
+                        <p id="map-note" class="map-note"></p>
+                    </div>
+                    <div id="map-frame" class="map-frame"></div>
+                </div>
+                <div class="hours-panel">
+                    <h3>Horarios</h3>
+                    <div class="hours-list" data-hours-list></div>
+                    <p class="hours-footnote" id="contact-address"></p>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <footer class="footer">
+        <div class="footer-inner">
+            <div class="footer-brand">
+                <span class="brand-mark brand-mark-sm" data-brand-monogram>AV</span>
+                <div>
+                    <strong data-brand-name>Atelier Violeta</strong>
+                    <p>© <span id="footer-year"></span> <span id="footer-shop-name">Atelier Violeta</span></p>
+                </div>
+            </div>
+            <nav class="footer-links" aria-label="Información legal">
+                <a href="privacidad.html" data-legal-link="privacidad.html">Política de privacidad</a>
+                <a href="terminos.html" data-legal-link="terminos.html">Términos y condiciones</a>
+            </nav>
+            <div class="footer-credit">
+                <span>Demostración white label desarrollada por <strong id="footer-author">Valentín Escudero</strong></span>
+                <button class="admin-gear-btn" onclick="showAdminLogin()" title="Acceso al panel administrativo" aria-label="Acceso al panel administrativo">
+                    <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+                        <circle cx="12" cy="12" r="3.2"/>
+                        <path d="M12 3.5v2.2M12 18.3v2.2M4.9 4.9l1.6 1.6M17.5 17.5l1.6 1.6M3.5 12h2.2M18.3 12h2.2M4.9 19.1l1.6-1.6M17.5 6.5l1.6-1.6"/>
+                    </svg>
+                </button>
+            </div>
+        </div>
+    </footer>
+</div>
+
+<!-- ===================== MODAL LOGIN ADMIN ===================== -->
+<div class="modal-overlay hidden" id="admin-login-modal">
+    <div class="modal-card modal-login">
+        <button class="modal-close" onclick="closeModal('admin-login-modal')" aria-label="Cerrar">&times;</button>
+        <span class="brand-mark modal-mark" data-brand-monogram>AV</span>
+        <h2>Panel de administración</h2>
+        <p class="modal-copy">Acceso exclusivo del negocio. La demo usa una contraseña ficticia.</p>
+        <div class="form-group">
+            <label for="admin-password">Contraseña</label>
+            <input type="password" id="admin-password" class="input-field" placeholder="Ingresá la contraseña" maxlength="50">
+            <small class="field-hint" id="demo-password-hint"></small>
+        </div>
+        <p class="error-msg hidden" id="login-error">Contraseña incorrecta</p>
+        <button class="btn-primary" onclick="adminLogin()">Ingresar</button>
+    </div>
+</div>
+
+<!-- ===================== PANEL ADMIN ===================== -->
+<div id="app-admin" class="hidden">
+
+    <div class="demo-ribbon" data-demo-banner>
+        <span class="demo-dot" aria-hidden="true"></span>
+        <span data-demo-notice>Demostración white label · Datos ficticios</span>
+    </div>
+
+    <header class="admin-header">
+        <div class="admin-brand">
+            <span class="brand-mark brand-mark-sm" data-brand-monogram>AV</span>
+            <div class="admin-header-center">
+                <h1>Panel de administración</h1>
+                <p class="admin-subtitle" id="admin-shop-name">Atelier Violeta</p>
+            </div>
+        </div>
+        <div class="admin-header-actions">
+            <span class="admin-chip">Modo demo</span>
+            <button class="btn-logout-icon" id="btn-logout-main" onclick="handleLogoutClick()" title="Cerrar sesión" aria-label="Cerrar sesión">
+                <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true">
+                    <path d="M15 8.5 18.5 12 15 15.5"/><path d="M18.5 12H9"/><path d="M12 4.5H5.5v15H12"/>
+                </svg>
+            </button>
+        </div>
+    </header>
+
+    <nav class="admin-nav" aria-label="Secciones del panel">
+        <button class="admin-tab active" data-tab="tab-appointments" onclick="switchTab(this)">Turnos</button>
+        <button class="admin-tab" data-tab="tab-services" onclick="switchTab(this)">Servicios</button>
+        <button class="admin-tab" data-tab="tab-stylists" onclick="switchTab(this)">Profesionales</button>
+        <button class="admin-tab" data-tab="tab-availability" onclick="switchTab(this)">Disponibilidad</button>
+        <button class="admin-tab" data-tab="tab-settings" onclick="switchTab(this)">Configuración</button>
+    </nav>
+
+    <main class="admin-content">
+
+        <!-- Tab: Turnos -->
+        <section class="admin-tab-content" id="tab-appointments">
+            <div class="admin-section-header">
+                <div>
+                    <p class="section-eyebrow">Agenda</p>
+                    <h2>Gestión de turnos</h2>
+                </div>
+                <div class="filter-row">
+                    <label for="filter-date">Filtrar por fecha</label>
+                    <input type="date" id="filter-date" class="input-field input-sm" onchange="renderAdminAppointments()">
+                    <button class="btn-secondary btn-sm" onclick="clearFilterDate()">Ver todos</button>
+                    <button class="btn-danger btn-sm" onclick="clearAllAppointments()" title="Vaciar la agenda de la demo">Vaciar turnos</button>
+                </div>
+            </div>
+            <div class="table-wrapper">
+                <table class="admin-table" id="appointments-table">
+                    <thead>
+                        <tr>
+                            <th>Fecha</th>
+                            <th>Hora</th>
+                            <th>Cliente</th>
+                            <th>Teléfono</th>
+                            <th>Servicio</th>
+                            <th>Profesional</th>
+                            <th>Estado</th>
+                            <th>Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody id="appointments-tbody"></tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- Tab: Servicios -->
+        <section class="admin-tab-content hidden" id="tab-services">
+            <div class="admin-section-header">
+                <div>
+                    <p class="section-eyebrow">Catálogo</p>
+                    <h2>Servicios, duración y precios</h2>
+                </div>
+                <button class="btn-primary btn-sm" onclick="showServiceForm()">+ Agregar servicio</button>
+            </div>
+            <div class="table-wrapper">
+                <table class="admin-table">
+                    <thead>
+                        <tr>
+                            <th>Nombre</th>
+                            <th>Duración</th>
+                            <th>Precio</th>
+                            <th>Imagen</th>
+                            <th>Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody id="services-tbody"></tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- Tab: Profesionales -->
+        <section class="admin-tab-content hidden" id="tab-stylists">
+            <div class="admin-section-header">
+                <div>
+                    <p class="section-eyebrow">Equipo</p>
+                    <h2>Profesionales</h2>
+                </div>
+                <button class="btn-primary btn-sm" onclick="showStylistForm()">+ Agregar profesional</button>
+            </div>
+            <div class="table-wrapper">
+                <table class="admin-table">
+                    <thead>
+                        <tr>
+                            <th>Nombre</th>
+                            <th>Email</th>
+                            <th>Estado</th>
+                            <th>Google Calendar</th>
+                            <th>Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody id="stylists-tbody"></tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- Tab: Disponibilidad -->
+        <section class="admin-tab-content hidden" id="tab-availability">
+            <div class="admin-section-header">
+                <div>
+                    <p class="section-eyebrow">Agenda</p>
+                    <h2>Gestionar disponibilidad</h2>
+                </div>
+            </div>
+            <p class="section-copy">Bloqueá días completos o horarios específicos. Los clientes verán esos espacios como no disponibles.</p>
+
+            <div id="no-stylists-message" class="notice-card hidden">
+                Primero necesitás crear un profesional.
+                <button class="link-btn" onclick="document.querySelector('[data-tab=tab-stylists]').click()">Ir a Profesionales</button>
+            </div>
+
+            <div id="availability-stylist-container" class="form-group availability-select">
+                <label for="availability-stylist">Profesional</label>
+                <select id="availability-stylist" class="input-field" onchange="renderAvailabilityCalendar()">
+                    <option value="">Seleccioná un profesional</option>
+                </select>
+            </div>
+
+            <div id="availability-calendar-wrapper" class="availability-layout hidden">
+                <div class="custom-calendar">
+                    <div class="calendar-header">
+                        <button class="calendar-nav-btn" onclick="changeAvailabilityMonth(-1)" type="button" aria-label="Mes anterior">‹</button>
+                        <h3 class="calendar-month-year" id="availability-month-year"></h3>
+                        <button class="calendar-nav-btn" onclick="changeAvailabilityMonth(1)" type="button" aria-label="Mes siguiente">›</button>
+                    </div>
+                    <div class="calendar-weekdays" aria-hidden="true">
+                        <div>Dom</div><div>Lun</div><div>Mar</div><div>Mié</div><div>Jue</div><div>Vie</div><div>Sáb</div>
+                    </div>
+                    <div class="calendar-days" id="availability-calendar-days"></div>
+                </div>
+                <div class="blocks-panel">
+                    <h3>Bloqueos actuales</h3>
+                    <div id="blocks-list"></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Tab: Configuración -->
+        <section class="admin-tab-content hidden" id="tab-settings">
+            <div class="admin-section-header">
+                <div>
+                    <p class="section-eyebrow">Negocio</p>
+                    <h2>Configuración general</h2>
+                </div>
+            </div>
+            <div class="settings-form">
+
+                <div class="settings-section">
+                    <div class="settings-section-header">
+                        <h3>Información del negocio</h3>
+                    </div>
+                    <div class="form-group">
+                        <label for="setting-shop-name">Nombre del local</label>
+                        <input type="text" id="setting-shop-name" class="input-field" maxlength="100">
+                        <small class="field-hint">En la demo, la identidad completa (logo, colores, contacto y textos) se define en <code>config.js</code>.</small>
+                    </div>
+                    <div class="form-group">
+                        <label for="setting-password">Contraseña de administración</label>
+                        <input type="password" id="setting-password" class="input-field" maxlength="50">
+                    </div>
+                </div>
+
+                <div class="settings-section">
+                    <div class="settings-section-header">
+                        <h3>Horarios de atención</h3>
+                    </div>
+                    <div class="settings-row-two">
+                        <div class="form-group">
+                            <label for="setting-open-time">Hora de apertura general</label>
+                            <input type="time" id="setting-open-time" class="input-field">
+                        </div>
+                        <div class="form-group">
+                            <label for="setting-close-time">Hora de cierre general</label>
+                            <input type="time" id="setting-close-time" class="input-field">
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label for="setting-interval">Intervalo de turnos (minutos)</label>
+                        <input type="number" id="setting-interval" class="input-field" min="10" max="120" step="5">
+                        <small class="field-hint">Tiempo mínimo entre cada reserva (ej: 30 min = máximo 2 clientes por hora).</small>
+                    </div>
+                    <div class="form-group">
+                        <label>Días laborales</label>
+                        <div class="days-checkboxes" id="working-days-checks"></div>
+                    </div>
+                </div>
+
+                <div class="settings-section">
+                    <div class="settings-section-header">
+                        <h3>Políticas de reserva</h3>
+                    </div>
+                    <div class="settings-row-two">
+                        <div class="form-group">
+                            <label for="setting-min-booking-notice">Anticipación mínima para reservar (hs)</label>
+                            <input type="number" id="setting-min-booking-notice" class="input-field" min="0" max="168" step="1">
+                        </div>
+                        <div class="form-group">
+                            <label for="setting-min-cancellation-notice">Anticipación mínima para cancelar (hs)</label>
+                            <input type="number" id="setting-min-cancellation-notice" class="input-field" min="0" max="168" step="1">
+                        </div>
+                    </div>
+                </div>
+
+                <button class="btn-primary btn-settings-save" onclick="saveSettings()">Guardar configuración</button>
+            </div>
+
+            <!-- SECCIÓN TÉCNICA (Solo Desarrollo) -->
+            <div class="technical-section hidden" id="technical-section">
+                <div class="technical-header">
+                    <h2>Configuración técnica</h2>
+                </div>
+                <div class="technical-warning">
+                    <strong>Solo para desarrollo</strong>
+                    Esta sección contiene acciones técnicas. El profesional no debe modificarlas durante el uso normal del sistema.
+                </div>
+
+                <h2>Limpieza de datos</h2>
+                <p class="section-copy">Elimina todos los turnos registrados en la base de datos local de la demo. Esta acción no se puede deshacer.</p>
+                <button class="btn-danger" onclick="clearAllAppointments()">Eliminar todos los turnos</button>
+            </div>
+
+        </section>
+
+    </main>
+</div>
+
+<!-- ===================== MODAL FORM GENÉRICO ===================== -->
+<div class="modal-overlay hidden" id="form-modal">
+    <div class="modal-card">
+        <button class="modal-close" onclick="closeModal('form-modal')" aria-label="Cerrar">&times;</button>
+        <h2 id="form-modal-title">Formulario</h2>
+        <div id="form-modal-body"></div>
+    </div>
+</div>
+
+<!-- ===================== MODAL BLOQUEO DE HORARIOS ===================== -->
+<div class="modal-overlay hidden" id="block-times-modal">
+    <div class="modal-card modal-wide">
+        <button class="modal-close" onclick="closeModal('block-times-modal')" aria-label="Cerrar">&times;</button>
+        <h2 id="block-modal-title">Gestionar disponibilidad</h2>
+        <p id="block-modal-date" class="modal-copy"></p>
+
+        <div class="modal-actions">
+            <button class="btn-primary" onclick="blockFullDay()">Bloquear todo el día</button>
+            <button class="btn-secondary" onclick="closeModal('block-times-modal')">Cancelar</button>
+        </div>
+
+        <hr class="modal-divider">
+
+        <h3 class="modal-subtitle">O bloqueá horarios específicos</h3>
+        <div id="admin-time-slots" class="time-slots-grid"></div>
+
+        <button class="btn-primary" onclick="saveTimeBlocks()">Guardar bloqueos</button>
+    </div>
+</div>
+
+<!-- ===================== MODAL CONFIRMACIÓN CANCELACIÓN ===================== -->
+<div class="modal-overlay hidden" id="cancel-confirm-modal">
+    <div class="modal-card modal-confirm">
+        <span class="confirm-alert-icon">
+            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true">
+                <path d="M12 8v5"/><circle cx="12" cy="16.5" r="0.9" fill="currentColor" stroke="none"/>
+                <path d="M12 3.5 21 20H3L12 3.5Z"/>
+            </svg>
+        </span>
+        <h2>¿Cancelar turno?</h2>
+        <p class="modal-copy">Esta acción no se puede deshacer.</p>
+        <div id="cancel-confirm-details" class="confirm-details"></div>
+        <div class="modal-actions">
+            <button class="btn-secondary" onclick="closeModal('cancel-confirm-modal')">Volver</button>
+            <button class="btn-danger" id="cancel-confirm-btn">Sí, cancelar turno</button>
+        </div>
+    </div>
+</div>
+
+<!-- ===================== MODAL CONFIGURACIÓN TÉCNICA (OCULTO) ===================== -->
+<div class="modal-overlay hidden" id="technical-config-modal">
+    <div class="modal-card modal-wide">
+        <button class="modal-close" onclick="closeModal('technical-config-modal')" aria-label="Cerrar">&times;</button>
+        <div id="technical-section-copy"></div>
+    </div>
+</div>
+
+<script src="config.js"></script>
+<script src="firebase-init.js"></script>
+<script src="site.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
