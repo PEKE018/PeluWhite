@@ -1,7 +1,7 @@
 # Dependencias
 node_modules/
 
-# Firebase local
+# Firebase local (solo si se levanta un emulador a mano)
 .firebase/
 firebase-debug.log*
 firebase-debug.*.log*
@@ -9,9 +9,8 @@ firebase-debug.*.log*
 # Configuración local con credenciales (nunca versionar)
 firebase-config.js
 firebase-config.local.js
-functions/.env
-functions/.env.*
-!functions/.env.example
+.env
+.env.*
 
 # Sistema
 .DS_Store

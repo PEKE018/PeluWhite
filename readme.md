@@ -42,14 +42,14 @@ La demo **no** se conecta a nada real:
 
 | Riesgo | Cómo se evita |
 |--------|---------------|
-| Base de datos del negocio | `demoMode: true` y `window.db = null`; Firebase no se inicializa |
-| Firestore | Todas las lecturas/escrituras están bloqueadas por `DEMO` en `app.js` |
+| Base de datos del negocio | No hay backend ni Firebase en el proyecto; `window.db` queda en `null` |
+| Firestore | Las lecturas/escrituras están bloqueadas por `DEMO` en `app.js` |
 | Backend / Cloud Functions | `apiFetch()` lanza error si algo intenta llamarlo en demo |
 | Google Calendar | Conexión, estado y desconexión desactivados; no hay eventos reales |
 | Emails | No se envían invitaciones; solo se ofrece un archivo `.ics` local |
 | Datos mezclados | `localStorage` aislado con el prefijo `atelier_violeta_demo_` |
-| Credenciales en el repo | Se eliminó la configuración real del HTML; `firebase-config.js` está ignorado |
-| Deploy accidental del producto | La raíz del repo publicado ignora esta carpeta en `firebase.json` |
+| Credenciales en el repo | No hay credenciales ni configuración de Firebase en el repositorio |
+| Deploy en Vercel | Sitio 100% estático: sin build, sin servidor, sin variables de entorno |
 
 Las reservas ficticias se regeneran si todas quedaron en el pasado, para que la agenda y el
 panel sigan mostrando actividad. No se usa ninguna base de datos de producción.
@@ -59,14 +59,10 @@ panel sigan mostrando actividad. No se usa ninguna base de datos de producción.
 - `index.html` exponía la configuración del proyecto Firebase real (incluida la API key web). Fue
   eliminada de la demo.
 - La identidad, los servicios, los precios y el contacto estaban hardcodeados en HTML y JS.
-- El backend y las reglas de Firestore pertenecían al negocio original y no se reutilizan.
-- `firestore.rules` permite escritura pública: **no usar como está en producción**. Antes de un
-  lanzamiento real hay que implementar autenticación y reglas por rol.
+- El backend de Firebase, las reglas de Firestore y la integración de EmailJS se eliminaron del
+  repositorio: no se usaban en la demo y solo agregaban dependencias y fallos de despliegue.
 - La contraseña de administración se valida en el cliente: la demo lo asume como limitación y el
   panel es solo una simulación.
-
-> Recomendación: rotar la API key del proyecto original y revisar las reglas de Firestore de
-> producción, ya que estuvieron expuestas en el repositorio.
 
 ---
 
@@ -76,14 +72,12 @@ panel sigan mostrando actividad. No se usa ninguna base de datos de producción.
 atelier-violeta-demo/
 ├── config.js                 # ÚNICA fuente de identidad y datos del negocio
 ├── site.js                   # Aplica tema, marca, contacto y horarios al DOM
-├── firebase-init.js          # Inicializa Firebase solo fuera del modo demo
-├── firebase-config.example.js# Ejemplo de credenciales (no versionar las reales)
 ├── app.js                    # Lógica de reservas, agenda, admin y validaciones
 ├── index.html                # Cliente + panel administrativo
 ├── styles.css                # Sistema visual (variables desde config.js)
 ├── legal.css / privacidad.html / terminos.html
-├── firestore.rules
-└── functions/                # Backend opcional para Google Calendar
+├── package.json / vercel.json / .vercelignore
+└── readme.md / START-LOCAL.bat
 ```
 
 ### Qué se centraliza en `config.js`
@@ -144,30 +138,28 @@ No se requiere modificar `app.js` para cambiar de marca.
 
 ---
 
-## 7. Probar la integración real (entorno aislado)
+## 7. Publicar en Vercel
 
-La demo no lo necesita. Para probar Google Calendar sin tocar producción:
+El proyecto es un sitio estático: no requiere build, backend ni variables de entorno.
 
-1. Crear un proyecto de Firebase **nuevo** para pruebas.
-2. Copiar `firebase-config.example.js` como `firebase-config.js` y completar sus datos.
-3. Copiar `functions/.env.example` como `functions/.env` y completar el entorno.
-4. Configurar `GOOGLE_CLIENT_SECRET` con `firebase functions:secrets:set`.
-5. En `config.js`, poner `demoMode: false`.
-6. Desplegar **solo** en el proyecto de prueba: `firebase use TU_PROYECTO_DE_PRUEBA` y
-   `firebase deploy`.
-7. Autorizar el calendario desde el panel con una cuenta de prueba.
+1. Importar el repositorio en Vercel.
+2. Root Directory: `./` (raíz del repo). Framework Preset: **Other**.
+3. Build Command: vacío. Output Directory: vacío (o `.`).
+4. Node.js Version: 26.x (fijada en `package.json` → `engines`).
+5. Deploy.
 
-Nunca reutilizar el proyecto, los tokens ni las credenciales del negocio publicado.
+`vercel.json` ya declara `framework: null`, `buildCommand: null` y `outputDirectory: "."`.
+No hay que configurar nada más.
 
 ---
 
 ## 8. Verificaciones realizadas
 
-- `node --check` sobre `app.js`, `config.js`, `site.js` y `firebase-init.js`.
-- Servidor local y carga de `index.html`, páginas legales y recursos.
+- `node --check` sobre `app.js`, `config.js` y `site.js`.
+- Validación de `package.json` y `vercel.json` como JSON, y servidor local con `index.html`,
+  páginas legales y recursos respondiendo 200.
 - Búsqueda de referencias al negocio original, dominios reales y credenciales en la demo.
-- Revisión de que la raíz del producto publicado quedó sin cambios funcionales y con la demo
-  excluida del hosting.
+- Revisión de que el repositorio no contiene backend, reglas de Firestore ni claves.
 
 La interfaz no fue inspeccionada visualmente en un navegador real en este entorno; se recomienda
 abrirla en escritorio y móvil antes de presentarla a un cliente.
