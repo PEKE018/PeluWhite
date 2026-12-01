@@ -1,0 +1,10 @@
+# El sitio en Vercel es estático: el backend de functions/ es una Cloud Function
+# de Firebase y no se ejecuta en Vercel.
+functions/
+firebase.json
+firestore.rules
+.firebaserc.example
+firebase-config.example.js
+START-LOCAL.bat
+readme.md
+.freebuff/
